@@ -1,14 +1,20 @@
 import pysam
 
-def extract_bam_by_region(seqname, file_start, file_end):
+target_bam_folder = 'bam'
+
+def extract_bam_by_region(config, seqname, file_start, file_end):
     """
     Cuts a BAM file by a specific region and writes to a new BAM file.
     """
+    path_to_result_folder = config['path_to_result_folder']
+    output_bam_file_prefix = config['bam']['output_bam_file_prefix']
+    path_to_bam = config['bam']['path_to_bam']
+
     region = f"{seqname}:{file_start}-{file_end}"
-    output_bam = f"{output_bam_folder}/{output_bam_file_prefix}_{seqname}_{file_start}_{file_end}.sorted.bam"
+    output_bam = f"{path_to_result_folder}/{target_bam_folder}/{output_bam_file_prefix}_{seqname}_{file_start}_{file_end}.sorted.bam"
     # Open the input BAM file
     try:
-        with pysam.AlignmentFile(input_bam_path, "rb") as bam_file:
+        with pysam.AlignmentFile(path_to_bam, "rb") as bam_file:
             # Open the output BAM file for writing
             with pysam.AlignmentFile(output_bam, "wb", header=bam_file.header) as output_file:
                 # Iterate over the reads in the specified region
