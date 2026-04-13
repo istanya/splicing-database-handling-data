@@ -1,13 +1,16 @@
 import pybedtools
+import os
 import pysam
 from pyfaidx import Fasta
 
+target_fasta_folder = 'fasta'
 
-def cut_fasta_by_region():
-    fasta_file = Fasta(path_to_fna)
+def cut_fasta_by_region_and_indexing(config):
+    fasta_file = Fasta(config['fasta']['path_to_fna'])
+    filename, extension = os.path.splitext(os.path.basename(fasta_file.filename))
 
     for record in fasta_file.records:
-        fasta_file_path = f'{folder_to_fasta}/GCF_000001735.4_TAIR10.1_genomic_{record}.fasta'
+        fasta_file_path = f'{config['path_to_result_folder']}/{target_fasta_folder}/{filename}_{record}.fasta'
         sequence = fasta_file[record][:]
 
         with open(fasta_file_path, 'w') as out_fh:
