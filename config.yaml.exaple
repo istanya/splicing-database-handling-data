@@ -1,0 +1,18 @@
+start_index: 0
+path_to_result_folder: "/data/result"
+
+# GTF
+gtf:
+  path_to_gtf: "/data/v5_ath_annotation_cor_filt_marked_for_IGV.gtf"
+  path_to_gene_names: "/data/at_and_trivial_gene_names.tsv"
+
+# BAM
+bam:
+  path_to_bam: "/data/data_bam/unique_map_nanopore_rep_1.sorted.bam"
+  output_bam_file_prefix: "unique_map_nanopore_rep_1"
+
+# FASTA
+fasta:
+  path_to_fna: "/data/GCF_000001735.4_TAIR10.1_genomic.fna"
+
+

@@ -1,6 +1,8 @@
 import pysam
 
-target_bam_folder = 'bam'
+
+def get_target_bam_folder():
+    return 'bam'
 
 def extract_bam_by_region(config, seqname, file_start, file_end):
     """
@@ -11,7 +13,7 @@ def extract_bam_by_region(config, seqname, file_start, file_end):
     path_to_bam = config['bam']['path_to_bam']
 
     region = f"{seqname}:{file_start}-{file_end}"
-    output_bam = f"{path_to_result_folder}/{target_bam_folder}/{output_bam_file_prefix}_{seqname}_{file_start}_{file_end}.sorted.bam"
+    output_bam = f"{path_to_result_folder}/{get_target_bam_folder()}/{output_bam_file_prefix}_{seqname}_{file_start}_{file_end}.sorted.bam"
     # Open the input BAM file
     try:
         with pysam.AlignmentFile(path_to_bam, "rb") as bam_file:

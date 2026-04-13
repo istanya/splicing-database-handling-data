@@ -5,7 +5,9 @@ import re
 from pandas.core.interchange.dataframe_protocol import DataFrame
 
 offset = 1
-target_gtf_folder = 'gtf'
+
+def get_target_gtf_folder():
+    return 'gtf'
 
 def lower_gene_id(gene_id):
     return gene_id.lower()
@@ -73,7 +75,7 @@ class GTF:
         gtf_json = gtf_json[~gtf_json['key'].isin(non_unique_indices)]
         gtf_json = gtf_json.set_index('key')
 
-        file_name = "gene.json"
+        file_name = f"{self.path_to_result_folder}/gene.json"
         gtf_json.to_json(file_name, orient='index')
 
     def gtf_gene_to_seq(self):
@@ -93,7 +95,7 @@ class GTF:
         # Filter the DataFrame to only include rows within the specified region
         filtered_gtf = self.gtf_df[(self.gtf_df['gene_start'] <= file_end) & (self.gtf_df['gene_end'] >= file_start)]
 
-        output_file = f'{self.path_to_result_folder}/{target_gtf_folder}/v5_annotation_{seq_name}_{file_start}_{file_end}.gtf'
+        output_file = f'{self.path_to_result_folder}/{get_target_gtf_folder()}/v5_annotation_{seq_name}_{file_start}_{file_end}.gtf'
         # Write the filtered results to the output file
         filtered_gtf.to_csv(output_file, sep='\t', index=False, header=False)
 
