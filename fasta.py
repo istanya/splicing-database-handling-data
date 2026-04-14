@@ -1,7 +1,11 @@
 import pybedtools
 import os
 import pysam
+import logging
 from pyfaidx import Fasta
+
+logger = logging.getLogger(__name__)
+
 
 def get_target_fasta_folder():
     return 'fasta'
@@ -27,7 +31,8 @@ def index_fasta(fasta_file):
     try:
         # Index the fasta file, which will create a .fai file
         pysam.faidx(fasta_file)
-        print(f"Index file created for {fasta_file}")
+        logger.info(f"FASTA index created: {fasta_file}")
 
     except Exception as e:
-        raise Exception(f'index_fasta({fasta_file})')
+        logger.error(f"Failed to index FASTA file '{fasta_file}': {e}")
+        raise

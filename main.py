@@ -1,8 +1,11 @@
 import gtf as gtf_lib
 import bam
 import fasta
-import config
+import config as config_module
 import os
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 
@@ -27,27 +30,33 @@ def create_folders(config):
 
 
 if __name__ == "__main__":
-    config = config.get_config()
+    config = config_module.get_config()
+    config_module.setup_logging(f"{config['path_to_result_folder']}/pipeline.log")
 
+    logger.info("Pipeline started")
     create_folders(config)
 
-    # FASTA 
+    # FASTA
+    logger.info("Processing FASTA")
     fasta.cut_fasta_by_region_and_indexing(config)
 
     # GTF
+    logger.info("Processing GTF")
     gtf = gtf_lib.GTF(config)
     gtf.build_gtf_gene()
     gtf.gtf_gene_to_json()
 
     seq = gtf.gtf_gene_to_seq()
     seq_len = len(seq)
-    print(f"seq_len ============= '{seq_len}'")
+    logger.info(f"Total sequences to process: {seq_len}")
 
-    for idx in range(config['start_index'],seq_len-1):
+    for idx in range(config['start_index'], seq_len - 1):
         seq_name = seq.loc[idx, 'seq_name']
         file_start = seq.loc[idx, 'file_start']
         file_end = seq.loc[idx, 'file_end']
 
         bam.extract_bam_by_region(config, seq_name, file_start, file_end)
         gtf.extract_gtf_by_region(seq_name, int(file_start), int(file_end))
-        print(f"---------- gene(id: {idx}) was handled")
+        logger.info(f"Gene {idx}/{seq_len - 2} processed ({seq_name}:{file_start}-{file_end})")
+
+    logger.info("Pipeline finished")

@@ -1,4 +1,7 @@
 import pysam
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def get_target_bam_folder():
@@ -15,6 +18,7 @@ def extract_bam_by_region(config, seqname, file_start, file_end):
     region = f"{seqname}:{file_start}-{file_end}"
     output_bam = f"{path_to_result_folder}/{get_target_bam_folder()}/{output_bam_file_prefix}_{seqname}_{file_start}_{file_end}.sorted.bam"
     # Open the input BAM file
+    logger.debug(f"Extracting region {region} -> {output_bam}")
     try:
         with pysam.AlignmentFile(path_to_bam, "rb") as bam_file:
             # Open the output BAM file for writing
@@ -27,7 +31,8 @@ def extract_bam_by_region(config, seqname, file_start, file_end):
         index_bam(output_bam)
 
     except Exception as e:
-        raise Exception(e)
+        logger.error(f"Failed to extract BAM region {region}: {e}")
+        raise
 
 
 def index_bam(bam_file):
@@ -39,6 +44,7 @@ def index_bam(bam_file):
     # Use pysam to index the BAM file
     try:
         pysam.index(bam_file)
-        print(f"BAM file '{bam_file}' indexed successfully.")
+        logger.info(f"BAM file indexed: {bam_file}")
     except Exception as e:
-        raise Exception(f"Error occurred while indexing BAM file: {e}")
+        logger.error(f"Failed to index BAM file '{bam_file}': {e}")
+        raise
