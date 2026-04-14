@@ -1,0 +1,6 @@
+services:
+  app:
+    build: .
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ${DATA_DIR}:/data

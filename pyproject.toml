@@ -1,0 +1,19 @@
+[tool.poetry]
+name = "splicing-database-handling-data"
+version = "0.1.0"
+description = ""
+authors = ["Tatiana Isaeva"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.12"
+numpy = "^2.4.4"
+pandas = "^3.0.2"
+pybedtools = "^0.12.0"
+pyfaidx = "^0.9.0"
+pysam = "^0.23.0"
+PyYAML = "^6.0.3"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
