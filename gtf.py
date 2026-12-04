@@ -129,7 +129,7 @@ def find_start_next_seq_i(gtf: pd.DataFrame, start_i: int, end_i: int):
 def add_file_cutting_columns(gtf: pd.DataFrame):
     start_i = 0
     end_i = start_i + offset - 1
-    while start_i < len(gtf):
+    while start_i <= len(gtf):
         if start_i==0:
             enrich_file_data(gtf, start_i, True, end_i, False)
         elif end_i >= len(gtf)-1:
