@@ -110,41 +110,42 @@ def extract_gene_id(attribute):  # last four characters
         raise Exception(f'extract_gene_id({attribute})')
 
 
-def enrich_file_data(gtf: pd.DataFrame, start_i: int, start_border:bool, end_i: int, end_border:bool):
-    start = gtf.loc[start_i, 'gene_start'] if start_border else gtf.loc[start_i - 1, 'gene_start']
-    finish = gtf.loc[end_i, 'gene_end'] if end_border else gtf.loc[end_i + 1, 'gene_end']
+def add_file_boundaries(gtf: pd.DataFrame, gene_idx: int, start_idx: int, end_idx: int):
+    start_boundary = gtf.loc[start_idx, 'gene_start']
+    finish_boundary = gtf.loc[end_idx, 'gene_end']
 
-    gtf.loc[start_i:end_i + 1, 'file_start'] = str(start)
-    gtf.loc[start_i:end_i + 1, 'file_end'] = str(finish)
-
-
-def find_start_next_seq_i(gtf: pd.DataFrame, start_i: int, end_i: int):
-    for idx in range(start_i-1, end_i+2):
-        if gtf.loc[idx-1, 'seq_name'] != gtf.loc[idx, 'seq_name']:
-            return idx
-
-    raise Exception(f'find_start_next_seq_i({start_i},{end_i})')
-
+    gtf.loc[gene_idx, 'file_start'] = str(start_boundary)
+    gtf.loc[gene_idx, 'file_end'] = str(finish_boundary)
 
 def add_file_cutting_columns(gtf: pd.DataFrame):
-    start_i = 0
-    end_i = start_i + offset - 1
-    while start_i <= len(gtf):
-        if start_i==0:
-            enrich_file_data(gtf, start_i, True, end_i, False)
-        elif end_i >= len(gtf)-1:
-            enrich_file_data(gtf, start_i, False, len(gtf)-1, True)
-        elif gtf.loc[start_i-1, 'seq_name'] != gtf.loc[end_i+1, 'seq_name']:
-            start_next_seq_i = find_start_next_seq_i(gtf, start_i, end_i)
-            enrich_file_data(gtf, start_i, False, start_next_seq_i - 1, True)
-            start_i = start_next_seq_i
-            end_i = start_i + offset - 1
-            enrich_file_data(gtf, start_i, True, end_i, False)
-        else:
-            enrich_file_data(gtf, start_i, False, end_i, False)
+    gene_idx = 0
+    if gtf.loc[gene_idx, 'seq_name'] != gtf.loc[gene_idx + 1, 'seq_name']:
+        add_file_boundaries(gtf, gene_idx, gene_idx, gene_idx)
+    else:
+        add_file_boundaries(gtf, gene_idx, gene_idx, gene_idx + 1)
 
-        start_i += offset
-        end_i += offset
+
+    for gene_idx in range(1, len(gtf)-1):
+        if gene_idx==17159:
+            print("")
+
+        if gtf.loc[gene_idx - 1, 'seq_name'] != gtf.loc[gene_idx, 'seq_name'] and gtf.loc[gene_idx, 'seq_name'] != gtf.loc[gene_idx+1, 'seq_name']:
+            add_file_boundaries(gtf, gene_idx, gene_idx, gene_idx)
+        elif gtf.loc[gene_idx-1, 'seq_name'] != gtf.loc[gene_idx, 'seq_name']:
+            add_file_boundaries(gtf, gene_idx, gene_idx, gene_idx+1)
+        elif gtf.loc[gene_idx, 'seq_name'] != gtf.loc[gene_idx+1, 'seq_name']:
+            add_file_boundaries(gtf, gene_idx, gene_idx-1, gene_idx)
+        else:
+            add_file_boundaries(gtf, gene_idx, gene_idx-1, gene_idx+1)
+
+        gene_idx += 1
+
+    gene_idx = len(gtf)-1
+    if gtf.loc[gene_idx-1, 'seq_name'] != gtf.loc[gene_idx, 'seq_name']:
+        add_file_boundaries(gtf, gene_idx, gene_idx, gene_idx)
+    else:
+        add_file_boundaries(gtf, gene_idx, gene_idx-1, gene_idx)
+    gene_idx += 1
 
 def concatenate_double(gtf: pd.DataFrame):
     gtf_new = gtf
