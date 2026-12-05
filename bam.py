@@ -43,7 +43,7 @@ def index_bam(bam_file):
     """
     # Use pysam to index the BAM file
     try:
-        pysam.index(bam_file)
+        pysam.index("-c", bam_file)
         logger.info(f"BAM file indexed: {bam_file}")
     except Exception as e:
         logger.error(f"Failed to index BAM file '{bam_file}': {e}")
