@@ -36,7 +36,7 @@ class GTF:
     def _gtf_to_gtf_gene(self):
         gtf = self.gtf_df.copy(True)
         gtf_gene = gtf.query('feature == "gene"')
-        gtf_gene = gtf_gene.reset_index(drop=True)
+        gtf_gene = gtf_gene.sort_values(['seq_name', 'gene_start'], ignore_index=True)
 
         gtf_gene.loc[:, 'gene_id'] = gtf_gene['attribute'].apply(extract_gene_id)
 
