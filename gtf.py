@@ -100,7 +100,7 @@ class GTF:
         filtered_gtf.to_csv(output_file, sep='\t', index=False, header=False)
 
 def extract_gene_id(attribute):  # last four characters
-    pattern = r'gene_id "([\w-]+)(\.(\w+))?"; transcript_id "";'
+    pattern = r"""gene_id "([\w'-]+)(\.(\w+))?"; transcript_id "";"""
     match = re.search(pattern, attribute)
 
     if match:
